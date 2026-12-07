@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT354 Exam Bank — Modules 6 to 13 (100 Questions)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-2: #1e2b45;
+      --border: #2c3e5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --correct: #22c55e;
+      --correct-bg: rgba(34, 197, 94, 0.16);
+      --wrong: #ef4444;
+      --wrong-bg: rgba(239, 68, 68, 0.16);
+      --essay: #a78bfa;
+      --essay-bg: rgba(167, 139, 250, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --correct: #16a34a;
+      --correct-bg: rgba(22, 163, 74, 0.14);
+      --wrong: #dc2626;
+      --wrong-bg: rgba(220, 38, 38, 0.12);
+      --essay: #7c3aed;
+      --essay-bg: rgba(124, 58, 237, 0.1);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .stat-pill.score { color: var(--correct); }
+    .stat-pill.counter { color: var(--accent); }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    select, button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    select:focus, button:focus { outline: none; border-color: var(--accent); }
+    button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b1120;
+    }
+
+    button.active:hover { color: #0b1120; background: var(--accent-hover); }
+
+    button.danger:hover { border-color: var(--wrong); color: var(--wrong); }
+
+    .icon-btn {
+      width: 38px;
+      height: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* PROGRESS BAR */
+    .progress-track {
+      flex-shrink: 0;
+      height: 5px;
+      width: 100%;
+      background: var(--surface-2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--correct));
+      transition: width 0.25s ease;
+    }
+
+    /* MAIN STAGE - FITS VIEWPORT WITH NO PAGE SCROLL */
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.9rem 1.25rem;
+      overflow: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 1060px;
+      height: 100%;
+      max-height: 760px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 1.35rem 1.65rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      overflow: hidden;
+    }
+
+    .card.border-correct { border-top: 5px solid var(--correct); }
+    .card.border-wrong { border-top: 5px solid var(--wrong); }
+    .card.border-essay { border-top: 5px solid var(--essay); }
+
+    .card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .q-num {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .badge {
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-mcq { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .badge-essay { background: var(--essay-bg); color: var(--essay); }
+    .badge-mod { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .auto-hint {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: none;
+    }
+
+    .auto-hint.visible { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+    .q-text {
+      font-size: clamp(1.18rem, 2.1vw, 1.48rem);
+      font-weight: 700;
+      line-height: 1.42;
+      color: var(--text);
+    }
+
+    /* OPTIONS GRID FOR MCQ (2x2 on desktop -> zero vertical overflow!) */
+    .options-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+      align-content: center;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      text-align: left;
+      width: 100%;
+      height: 100%;
+      min-height: 82px;
+      padding: 0.95rem 1.1rem;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: clamp(1rem, 1.45vw, 1.16rem);
+      font-weight: 500;
+      line-height: 1.38;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.09);
+      transform: translateY(-1px);
+    }
+
+    .opt-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .opt-btn.correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+      color: var(--text);
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+      color: var(--text);
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .opt-btn.correct .opt-letter {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #052e16;
+    }
+
+    .opt-btn.wrong .opt-letter {
+      background: var(--wrong);
+      border-color: var(--wrong);
+      color: #ffffff;
+    }
+
+    /* EXPLANATION BANNER */
+    .feedback-bar {
+      flex-shrink: 0;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      font-size: clamp(0.95rem, 1.25vw, 1.06rem);
+      line-height: 1.4;
+      display: none;
+    }
+
+    .feedback-bar.visible { display: block; }
+    .feedback-bar.is-correct { border-left-color: var(--correct); }
+    .feedback-bar.is-wrong { border-left-color: var(--wrong); }
+
+    .feedback-bar strong {
+      margin-right: 0.4rem;
+    }
+
+    /* ESSAY WORKSPACE (side-by-side on desktop -> fits screen without page scroll) */
+    .essay-workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    .essay-workspace.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .essay-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 0.45rem;
+    }
+
+    .pane-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .essay-input {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      font-family: inherit;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      resize: none;
+    }
+
+    .essay-input:focus { outline: none; border-color: var(--essay); }
+
+    .model-box {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      background: var(--essay-bg);
+      border: 2px solid var(--essay);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      font-size: 1rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .essay-controls {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    /* SUMMARY VIEW */
+    .summary-view {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      justify-content: center;
+    }
+
+    .summary-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .summary-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.98rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* BOTTOM NAV BAR */
+    .bottombar {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 0.6rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .nav-btn {
+      padding: 0.55rem 1.25rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .nav-center select {
+      font-size: 0.95rem;
+      padding: 0.42rem 0.7rem;
+    }
+
+    @media (max-width: 820px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+      }
+      .opt-btn {
+        min-height: 58px;
+        padding: 0.65rem 0.85rem;
+        font-size: 0.98rem;
+      }
+      .essay-workspace {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 1rem 1.1rem;
+        gap: 0.6rem;
+      }
+      .q-text {
+        font-size: 1.08rem;
+      }
+      .brand h1 { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>IT354 Mod 6–13</h1>
+        <span class="stat-pill counter" id="counterStat">Q 1 / 100</span>
+        <span class="stat-pill score" id="scoreStat">Score: 0 / 80</span>
+      </div>
+
+      <div class="toolbar">
+        <select id="moduleFilter" title="Filter by Module">
+          <option value="ALL">All Modules (100)</option>
+        </select>
+
+        <select id="typeFilter" title="Filter by Type">
+          <option value="ALL">All (80 MCQ + 20 Essay)</option>
+          <option value="mcq">MCQ Only (80)</option>
+          <option value="essay">Essay Only (20)</option>
+        </select>
+
+        <button id="modeBtn" class="active" title="Toggle Study / Exam Mode">Study Mode</button>
+        <button id="autoNextBtn" class="active" title="Toggle Auto-Next after answering">Auto-Next: ON</button>
+        <button id="shuffleBtn" title="Shuffle Questions">Shuffle</button>
+        <button id="gradeBtn" style="display:none;" class="active">Finish &amp; Grade</button>
+        <button id="resetBtn" class="danger" title="Reset All Progress">Reset</button>
+
+        <button id="themeToggle" class="icon-btn" title="Switch Theme" aria-label="Switch Theme"></button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- SINGLE QUESTION VIEWPORT STAGE -->
+    <main class="stage">
+      <section class="card" id="questionCard"></section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <footer class="bottombar">
+      <button id="prevBtn" class="nav-btn">&larr; Previous</button>
+
+      <div class="nav-center">
+        <span>Jump to:</span>
+        <select id="jumpSelect"></select>
+      </div>
+
+      <button id="nextBtn" class="nav-btn active">Next &rarr;</button>
+    </footer>
+  </div>
+
+  <script>
+    const QUESTIONS = [{"id": 1, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "One of the primary purposes of database concurrency control is to enforce:", "options": ["Durability through write-ahead log records", "Isolation (through mutual exclusion) among conflicting transactions", "Physical data independence through indexing", "Fragmentation transparency across network sites"], "correctIndex": 1, "explanation": "Concurrency control enforces isolation via mutual exclusion among conflicting transactions, preserves consistency, and resolves read-write and write-write conflicts."}, {"id": 2, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "Which operation removes Read and Write permissions from a locked data item and makes it available to other transactions?", "options": ["Unlocking", "Locking", "Certifying", "Downgrading"], "correctIndex": 0, "explanation": "Unlocking removes Read and Write permissions from a data item so waiting transactions can access it. Both Lock and Unlock are atomic operations."}, {"id": 3, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "A transaction is considered well-formed if:", "options": ["It locks a data item only after reading or writing it", "It unlocks free data items before beginning execution", "It locks a data item before reading or writing it, and neither locks an already locked item nor unlocks a free item", "It acquires exclusive locks on the entire database before committing"], "correctIndex": 2, "explanation": "A well-formed transaction must lock a data item before reading or writing it, must not re-lock an already locked item, and must not attempt to unlock a free item."}, {"id": 4, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "What does the Lock Manager use to store the transaction ID, locked data item, lock mode, and pointer to the next locked item?", "options": ["Dirty page table", "Transaction log", "System catalog", "Lock table"], "correctIndex": 3, "explanation": "The Lock Manager maintains a lock table (often implemented as a linked list) storing transaction ID, data item ID, lock mode, and pointer to the next locked data item."}, {"id": 5, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "Which lock mode allows multiple transactions to concurrently read a data item X, while preventing any write lock on X?", "options": ["Shared (read) lock", "Exclusive (write) lock", "Certify lock", "Intention-exclusive (IX) lock"], "correctIndex": 0, "explanation": "Shared mode (shared_lock(X)) permits multiple transactions to hold read locks on X concurrently, while blocking any transaction from acquiring a write lock on X."}, {"id": 6, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "In lock conversion, what does a lock upgrade perform?", "options": ["Converts a write-lock(X) to a read-lock(X)", "Converts an existing read-lock(X) to a write-lock(X)", "Converts an intention-shared lock to an unlocked state", "Converts a certify lock into a shared lock"], "correctIndex": 1, "explanation": "Lock upgrade converts an existing read-lock(X) held by Ti into a write-lock(X) when no other transaction holds a read-lock on X. Converting write-lock to read-lock is a lock downgrade."}, {"id": 7, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "In Two-Phase Locking (2PL), what is the fundamental requirement between the Growing (Locking) Phase and the Shrinking (Unlocking) Phase?", "options": ["They must execute simultaneously to maximize concurrency", "They must be separated by a checkpoint operation", "They must be mutually exclusive: all locks must be acquired before any lock is released", "All shared locks must be converted into certify locks before shrinking"], "correctIndex": 2, "explanation": "In 2PL, the Growing and Shrinking phases must be mutually exclusive: once a transaction releases its first lock, it cannot acquire any new locks."}, {"id": 8, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "Which variation of Two-Phase Locking prevents deadlock by requiring a transaction to lock all desired data items before beginning execution?", "options": ["Strict Two-Phase Locking", "Basic Two-Phase Locking", "Optimistic Two-Phase Locking", "Conservative Two-Phase Locking"], "correctIndex": 3, "explanation": "Conservative 2PL pre-locks all data items before execution starts so a transaction never waits for a lock while holding another, preventing deadlock."}, {"id": 9, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "Which variation of Two-Phase Locking is the most commonly used in DBMSs and releases locks only after a transaction commits or aborts?", "options": ["Strict Two-Phase Locking", "Basic Two-Phase Locking", "Conservative Two-Phase Locking", "Dynamic Two-Phase Locking"], "correctIndex": 0, "explanation": "Strict 2PL is the most widely used 2PL protocol; holding locks until commit or abort prevents cascading rollbacks and ensures strict schedules."}, {"id": 10, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "Which data structure is maintained by the scheduler in deadlock detection and resolution to identify cycles among blocked transactions?", "options": ["Query tree", "Wait-for-graph", "Dirty page table", "Access matrix"], "correctIndex": 1, "explanation": "The scheduler constructs a wait-for-graph from the lock table. A cycle (e.g., Ti -> Tj -> Tk -> Ti) indicates deadlock, resolved by rolling back a chosen victim."}, {"id": 11, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "In timestamp-based concurrency control, what does a larger timestamp value indicate?", "options": ["An older transaction with higher priority", "A transaction that has already been rolled back", "A more recent (younger) event or transaction", "A read-only transaction exempt from locking"], "correctIndex": 2, "explanation": "Timestamps are monotonically increasing integers, so a larger timestamp value indicates a more recent (younger) event or transaction."}, {"id": 12, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "Under Thomas's Write Rule, if transaction T issues write_item(X) where read_TS(X) <= TS(T) and write_TS(X) > TS(T), what happens?", "options": ["Transaction T is aborted and rolled back immediately", "Transaction T is delayed until the younger transaction commits", "X is overwritten and write_TS(X) is reset to TS(T)", "The write operation is ignored and transaction T continues execution"], "correctIndex": 3, "explanation": "Because a younger transaction has already written X and no younger transaction read an obsolete value, T's write is already superseded and safely ignored."}, {"id": 13, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "What is a major advantage of Multi-version Concurrency Control based on timestamp ordering?", "options": ["A read operation is never rejected because the system allocates the appropriate version of X", "It eliminates the need for any RAM or disk storage overhead", "It never requires garbage collection of old versions", "Write operations never abort under any condition"], "correctIndex": 0, "explanation": "Multi-version timestamp ordering keeps multiple versions of each item so a read always gets the version with the highest write_TS <= TS(T) and is never rejected (at the cost of extra storage and garbage collection)."}, {"id": 14, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "Which locking mechanism allows a transaction T' to read a committed version of data item X while a conflicting transaction T holds a write lock on X?", "options": ["Intention-shared (IS) locks", "Certify locks (Multi-version 2PL)", "Intention-exclusive (IX) locks", "Shared-intention-exclusive (SIX) locks"], "correctIndex": 1, "explanation": "Multi-version 2PL with Certify Locks keeps the committed version X readable while T writes a new version X'. When ready to commit, T acquires a certify lock on X' to ensure mutual exclusion."}, {"id": 15, "module": "Module 6-7: Concurrency Control", "type": "mcq", "text": "In Multiple Granularity Locking (MGL), what does holding a Shared-Intention-Exclusive (SIX) lock on a node indicate?", "options": ["Only shared locks will be requested on descendant nodes", "The current node is locked exclusively and no descendant locks are needed", "The current node is locked in shared mode, and exclusive locks will be requested on some descendant nodes", "The root node is unlocked while child nodes remain locked"], "correctIndex": 2, "explanation": "A SIX lock means the current node is locked in Shared (S) mode while Intention-Exclusive (IX) locks are declared for updating selected descendant nodes."}, {"id": 16, "module": "Module 6-7: Concurrency Control", "type": "essay", "text": "Explain the difference between Deadlock Prevention, Deadlock Detection & Resolution, and Deadlock Avoidance, and give one concrete technique for each.", "modelAnswer": "1. Deadlock Prevention: Ensures deadlock can never occur by removing wait conditions upfront.\n   - Technique: Conservative Two-Phase Locking (2PL), where a transaction locks all required data items before starting execution.\n2. Deadlock Detection & Resolution: Allows deadlocks to occur, detects them periodically, and breaks them afterward.\n   - Technique: Maintaining a wait-for-graph from the lock table; if a cycle is detected, a victim transaction is rolled back.\n3. Deadlock Avoidance: Prevents cycles from completing dynamically by rolling back a transaction when blocking it might cause deadlock.\n   - Technique: Timestamp-based Wound-Wait and Wait-Die schemes."}, {"id": 17, "module": "Module 6-7: Concurrency Control", "type": "essay", "text": "Describe the three phases of Validation (Optimistic) Concurrency Control and state the three validation conditions checked for transaction Ti against each committed or validating transaction Tj.", "modelAnswer": "Three Phases:\n1. Read Phase: Reads committed data items; all updates are applied only to local copies in database cache.\n2. Validation Phase: Checks serializability at commit time before writing updates to the database.\n3. Write Phase: Applies local updates to the database if validation succeeds; otherwise aborts and restarts Ti.\n\nThree Validation Conditions (at least one must hold for each Tj):\n1. Tj completes its write phase before Ti starts its read phase.\n2. Ti starts its write phase after Tj completes its write phase, and read_set(Ti) ∩ write_set(Tj) = ∅.\n3. Both read_set(Ti) and write_set(Ti) have no items in common with write_set(Tj), and Tj completes its read phase before Ti completes its read phase."}, {"id": 18, "module": "Module 6-7: Concurrency Control", "type": "essay", "text": "Explain how Multi-version Two-Phase Locking using Certify Locks works by listing its 6 steps, and state one advantage and one drawback of this approach.", "modelAnswer": "Six Steps:\n1. X is the current committed version of the data item.\n2. Transaction T obtains a write lock on X and creates a second version X'.\n3. Other transactions continue reading the committed version X concurrently.\n4. When T is ready to commit, it obtains a certify lock on X' (mutually exclusive with read/write locks).\n5. Once certified, the committed version X becomes X'.\n6. T releases its certify lock on X' (which is now X).\n\nAdvantage: Increases concurrency by allowing conflicting read and write operations concurrently and avoids cascading aborts.\nDrawback: Commit may be delayed while waiting for certify locks, and conflicting transactions can still deadlock."}, {"id": 19, "module": "Module 6-7: Concurrency Control", "type": "essay", "text": "List the three Intention Lock modes used in Multiple Granularity Locking (MGL) and explain the 6 rules required to guarantee a serializable schedule in MGL.", "modelAnswer": "Three Intention Lock Modes:\n- IS (Intention-Shared): Shared lock(s) will be requested on descendant node(s).\n- IX (Intention-Exclusive): Exclusive lock(s) will be requested on descendant node(s).\n- SIX (Shared-Intention-Exclusive): Current node is locked in S mode and X lock(s) will be requested on descendant node(s).\n\nSix Rules for Serializability:\n1. Lock compatibility matrix must be adhered to.\n2. The root of the tree must be locked first, in any mode.\n3. A node N can be locked in S or IS mode only if its parent is already locked in IS or IX mode.\n4. A node N can be locked in X, IX, or SIX mode only if its parent is already locked in IX or SIX mode.\n5. A transaction T can lock a node only if it has not unlocked any node (2PL policy).\n6. T can unlock a node N only if none of N's children are currently locked by T."}, {"id": 20, "module": "Module 8: Database Recovery", "type": "mcq", "text": "Which of the following is an example of a media failure in database recovery?", "options": ["Deadlock and incorrect synchronization", "Addressing error and operating system fault", "Incorrect user input during a transaction", "Disk head crash and power disruption"], "correctIndex": 3, "explanation": "Media failures involve physical storage or power loss (disk head crash, power disruption). Deadlocks are transaction failures, and OS/RAM/addressing faults are system failures."}, {"id": 21, "module": "Module 8: Database Recovery", "type": "mcq", "text": "Which of the following is NOT one of the three failure categories associated with database recovery?", "options": ["Monitor failure", "Transaction failure", "System failure", "Media failure"], "correctIndex": 0, "explanation": "Database recovery categorizes failures into Transaction failure, System failure, and Media failure. Monitor failure is not a database recovery failure category."}, {"id": 22, "module": "Module 8: Database Recovery", "type": "mcq", "text": "In database caching, which bit instructs the operating system NOT to flush a data item from the cache buffer to disk?", "options": ["Modified bit", "Pin-Unpin bit", "AFIM bit", "Checkpoint bit"], "correctIndex": 1, "explanation": "The Pin-Unpin bit instructs the OS not to flush a pinned data item to disk. The Modified bit indicates that the cached item contains an updated After Image (AFIM)."}, {"id": 23, "module": "Module 8: Database Recovery", "type": "mcq", "text": "Which data update strategy writes the modified version of a data item to a separate disk location without overwriting its original disk copy?", "options": ["Immediate in-place update", "Deferred in-place update", "Shadow update", "Fuzzy update"], "correctIndex": 2, "explanation": "In a shadow update (used in Shadow Paging), the modified version (AFIM) is written to a separate disk location, leaving the original disk copy (BFIM) intact."}, {"id": 24, "module": "Module 8: Database Recovery", "type": "mcq", "text": "Which recovery operation restores all Before Images (BFIMs) onto disk and removes uncommitted After Images (AFIMs)?", "options": ["Redo", "Checkpointing", "Back flushing", "Undo"], "correctIndex": 3, "explanation": "Undo (roll-back) restores BFIMs onto disk to remove uncommitted updates, whereas Redo (roll-forward) reapplies AFIMs of committed transactions."}, {"id": 25, "module": "Module 8: Database Recovery", "type": "mcq", "text": "According to the Write-Ahead Logging (WAL) protocol for UNDO, what must happen before a data item's AFIM is flushed to disk?", "options": ["Its BFIM must be written to the log and saved on stable storage", "The transaction must write its [commit] record first", "All other active transactions must be aborted", "The dirty page table must be cleared from memory"], "correctIndex": 0, "explanation": "WAL for Undo requires logging the BFIM to stable storage before flushing the AFIM to disk so the original value can always be restored if the transaction fails."}, {"id": 26, "module": "Module 8: Database Recovery", "type": "mcq", "text": "Which cache flushing policy combination requires BOTH Undo and Redo operations during crash recovery?", "options": ["No-Steal / Force", "Steal / No-Force", "No-Steal / No-Force", "Steal / Force"], "correctIndex": 1, "explanation": "Steal allows uncommitted dirty pages to be flushed to disk (requiring Undo), and No-Force defers flushing committed pages to disk (requiring Redo)."}, {"id": 27, "module": "Module 8: Database Recovery", "type": "mcq", "text": "In Deferred Update (No-Undo/Redo) recovery with concurrent users, how are transactions in the Active table handled during crash recovery?", "options": ["Their AFIMs are redone from the log", "Their BFIMs are restored using Undo", "They are ignored because none of their AFIMs reached the disk", "They are transferred to the Commit table"], "correctIndex": 2, "explanation": "Because Deferred Update never flushes AFIMs to disk before commit, active (uncommitted) transactions have no disk changes to undo and are simply ignored during recovery."}, {"id": 28, "module": "Module 8: Database Recovery", "type": "mcq", "text": "In Immediate Update concurrent Undo/Redo recovery, which action applies to transactions in the Active table vs. the Commit table?", "options": ["Ignore Active table; Undo Commit table", "Redo Active table; Undo Commit table", "Redo Active table; Ignore Commit table", "Undo Active table; Redo Commit table"], "correctIndex": 3, "explanation": "Under Immediate Update (Undo/Redo), uncommitted transactions in the Active table must be undone, while committed transactions in the Commit table must be redone."}, {"id": 29, "module": "Module 8: Database Recovery", "type": "mcq", "text": "Which monotonically increasing identifier in ARIES uniquely identifies each log record and indicates its disk address?", "options": ["LSN (Log Sequence Number)", "BFIM (Before Image)", "MSN (Memory Sequence Number)", "AFIM (After Image)"], "correctIndex": 0, "explanation": "Every ARIES log record receives a unique, monotonically increasing Log Sequence Number (LSN) indicating its disk address, and each data page stores the LSN of its latest update."}, {"id": 30, "module": "Module 8: Database Recovery", "type": "mcq", "text": "During the Analysis phase of ARIES recovery, what does the system identify?", "options": ["Only the committed transactions that need to be rolled back", "Dirty pages in the buffer, active transactions at crash time, and the starting point for Redo", "Which disk sectors have suffered physical media failure", "The optimal order of SQL joins in the query cache"], "correctIndex": 1, "explanation": "The ARIES Analysis phase scans from the last checkpoint to identify dirty pages (Dirty Page Table), active transactions (Transaction Table), and the earliest LSN where Redo must begin."}, {"id": 31, "module": "Module 8: Database Recovery", "type": "mcq", "text": "What does the Dirty Page Table in ARIES store?", "options": ["Log entries for committed transactions only", "Only the transaction IDs of aborted transactions", "The Page ID and the LSN of the earliest unfinished update for each dirty page in the buffer", "Backup copies of unmodified pages on archival tape"], "correctIndex": 2, "explanation": "Each Dirty Page Table entry records a dirty page's Page ID and the LSN of the earliest update to that page that may not yet be on disk."}, {"id": 32, "module": "Module 8: Database Recovery", "type": "mcq", "text": "If a second crash occurs during ARIES recovery after some undo operations have completed, why does ARIES NOT repeat those completed undo actions?", "options": ["Because LSNs reset to zero after each undo", "Because BFIMs are deleted permanently after the first crash", "Because ARIES skips the Undo phase on restart", "Because Compensating Log Records (CLRs) are written for each undo operation"], "correctIndex": 3, "explanation": "ARIES logs changes during undo by writing Compensating Log Records (CLRs). If a crash interrupts recovery, CLRs prevent repeating already-completed undos."}, {"id": 33, "module": "Module 8: Database Recovery", "type": "mcq", "text": "In a multi-database system using Two-Phase Commit (2PC), what happens if any participating node fails or cannot commit its part of the transaction?", "options": ["The transaction is aborted across all participating nodes", "Only the failed node rolls back while the others commit", "The transaction commits partially and skips recovery", "The coordinator forces a checkpoint and ignores the failed node"], "correctIndex": 0, "explanation": "In 2PC, a distributed transaction commits only when every participating node agrees to commit its part; if any node fails to commit, the transaction is aborted across all nodes."}, {"id": 34, "module": "Module 8: Database Recovery", "type": "essay", "text": "Explain the three phases of the ARIES recovery algorithm, its three foundational principles, and why it uses fuzzy checkpointing.", "modelAnswer": "Three Foundational Principles:\n1. Write-Ahead Logging (WAL).\n2. Repeating history during Redo (retracing all actions prior to crash to reconstruct the crash-time state).\n3. Logging changes during Undo (writing CLRs so completed undos are not repeated if a crash occurs during recovery).\n\nThree Phases:\n1. Analysis Phase: Scans forward from the last checkpoint to build the Transaction Table (active transactions) and Dirty Page Table, and determines where Redo starts.\n2. Redo Phase: Scans forward from the earliest dirty-page LSN to the end of the log, reapplying updates for dirty pages.\n3. Undo Phase: Scans backward from the end of the log to undo all operations of active (uncommitted) transactions in reverse order, writing CLRs.\n\nFuzzy Checkpointing: Appends begin/end checkpoint records along with the Transaction and Dirty Page tables without suspending active transactions, minimizing checkpointing overhead."}, {"id": 35, "module": "Module 8: Database Recovery", "type": "essay", "text": "Compare Deferred Update and Immediate Update recovery techniques, detailing how each handles disk writes before commit and how each processes the Active and Commit tables during recovery.", "modelAnswer": "1. Deferred Update (No-Undo / Redo):\n- Before commit: Updates are recorded in the log and kept in cache; no AFIM is flushed to disk until commit.\n- During recovery: Transactions in the Commit table are redone (idempotent REDO applies AFIMs to disk); transactions in the Active table are ignored since none of their changes reached disk.\n\n2. Immediate Update (Undo / Redo or Undo / No-Redo):\n- Before commit: AFIMs may be flushed to disk under WAL before the transaction commits.\n- During recovery (Undo/Redo): Active table transactions are undone (BFIMs restored to disk) and Commit table transactions are redone (AFIMs applied to disk). Under Undo/No-Redo, all uncommitted transactions are undone and no redo is needed because committed writes were already forced to disk."}, {"id": 36, "module": "Module 8: Database Recovery", "type": "essay", "text": "List the four steps of a standard Checkpoint operation and explain all four cache flushing combinations of Steal/No-Steal and Force/No-Force.", "modelAnswer": "Four Steps of Standard Checkpointing:\n1. Suspend execution of transactions temporarily.\n2. Force-write modified buffer data to disk.\n3. Write a [checkpoint] record to the log and force-write the log to disk.\n4. Resume normal transaction execution.\n\nFour Cache Flushing Policies:\n- Steal / No-Force -> Requires Undo and Redo (most flexible & common).\n- Steal / Force -> Requires Undo / No-Redo.\n- No-Steal / No-Force -> Requires Redo / No-Undo.\n- No-Steal / Force -> Requires No-Undo / No-Redo."}, {"id": 37, "module": "Module 8: Database Recovery", "type": "essay", "text": "Explain how Shadow Paging works using the current directory and shadow directory, and contrast it with in-place updating.", "modelAnswer": "Shadow Paging Mechanism:\n- Uses shadow updates: modified pages (AFIMs) are written to new disk locations rather than overwriting original pages (BFIMs).\n- Maintains two page directories: the Shadow Directory (points to original committed pages on disk, never modified during the transaction) and the Current Directory (updated to point to newly written AFIM pages).\n- On failure/abort: The current directory is discarded and the shadow directory restores the pre-transaction state without needing a log for undo.\n- On commit: The current directory becomes the new shadow directory.\n\nContrast with In-Place Update: In-place updating overwrites the disk block directly with the AFIM, making Write-Ahead Logging (BFIM/AFIM log records) mandatory for recovery."}, {"id": 38, "module": "Module 9: Database Security", "type": "mcq", "text": "Which security countermeasure prevents users from deducing confidential individual data from sequences of aggregate queries on a statistical database?", "options": ["Access control", "Inference control", "Flow control", "Data encryption"], "correctIndex": 1, "explanation": "Inference control measures counter the statistical database security problem by preventing inference of individual tuple values from aggregate queries (especially over small populations)."}, {"id": 39, "module": "Module 9: Database Security", "type": "mcq", "text": "A database log used primarily for reviewing accesses and operations during a security investigation is called:", "options": ["A dirty page table", "A shadow directory", "An audit trail", "A covert channel"], "correctIndex": 2, "explanation": "A database audit reviews the log to examine all accesses and operations over a time period; a log maintained mainly for security purposes is called an audit trail."}, {"id": 40, "module": "Module 9: Database Security", "type": "mcq", "text": "Which of the following best defines Discretionary Access Control (DAC)?", "options": ["Access is strictly governed by system-enforced security labels that users cannot alter", "Access is granted only through encrypted public-key certificates", "Access is restricted exclusively to statistical aggregate queries", "Access to objects is controlled by the object's owner, who can grant or revoke privileges"], "correctIndex": 3, "explanation": "DAC enforces security by allowing object owners (and the DBA) to grant and revoke privileges on accounts, relations, and views."}, {"id": 41, "module": "Module 9: Database Security", "type": "mcq", "text": "In the Access Matrix Model for discretionary privileges, what is represented by the rows of the matrix M?", "options": ["Subjects (users, accounts, programs)", "Base relations and views", "Columns and individual records", "Security classification levels"], "correctIndex": 0, "explanation": "Rows represent subjects (users, accounts, programs), columns represent objects (relations, records, columns, views, operations), and entry M(i, j) lists privileges subject i holds on object j."}, {"id": 42, "module": "Module 9: Database Security", "type": "mcq", "text": "What privileges is the owner account of a relation automatically granted on that relation?", "options": ["SELECT privilege only", "All privileges on that relation", "MODIFY privilege only", "CREATE TABLE privilege only"], "correctIndex": 1, "explanation": "The account that creates a relation is assigned as its owner and automatically receives all relation privileges on it, with the ability to pass them to other users."}, {"id": 43, "module": "Module 9: Database Security", "type": "mcq", "text": "In SQL discretionary access control, which privileges can be specified at the individual attribute (column) level?", "options": ["DELETE and DROP", "SELECT and DELETE", "UPDATE, INSERT, and REFERENCES", "CREATE VIEW and ALTER"], "correctIndex": 2, "explanation": "In SQL, UPDATE, INSERT, and REFERENCES can be restricted to specific attributes (e.g., GRANT UPDATE ON EMPLOYEE(SALARY) TO A4;), while SELECT and DELETE are not attribute-specific."}, {"id": 44, "module": "Module 9: Database Security", "type": "mcq", "text": "Owner A grants SELECT on relation R to user B WITH GRANT OPTION, and B grants SELECT on R to user C. If A later revokes SELECT on R from B, what happens?", "options": ["User C retains SELECT on R indefinitely", "Only user A loses access to R", "The DBMS blocks the REVOKE until C logs out", "All privileges that B propagated based on that privilege (including C's) are automatically revoked"], "correctIndex": 3, "explanation": "When an owner revokes a privilege granted with GRANT OPTION, the DBMS must automatically cascade-revoke all privileges propagated from it."}, {"id": 45, "module": "Module 9: Database Security", "type": "mcq", "text": "In Mandatory Access Control under the Bell-LaPadula model, what does the Simple Security Property enforce?", "options": ["No read up: a subject S cannot read object O unless class(S) >= class(O)", "No write down: a subject S cannot write object O unless class(S) <= class(O)", "Only owners can revoke table privileges", "Every tuple must be encrypted with AES-128"], "correctIndex": 0, "explanation": "The Simple Security Property enforces 'no read up' (class(S) >= class(O)). 'No write down' (class(S) <= class(O)) is enforced by the Star Property (*-property)."}, {"id": 46, "module": "Module 9: Database Security", "type": "mcq", "text": "In Mandatory Access Control under the Bell-LaPadula model, what does the Star Property (*-property) enforce?", "options": ["No read up: class(S) >= class(O)", "No write down: a subject S cannot write to an object O unless class(S) <= class(O)", "Every user must belong to at least one role hierarchy", "Audit logs cannot be deleted by the DBA"], "correctIndex": 1, "explanation": "The *-property ('no write down') prevents a high-clearance subject from writing sensitive information into a lower-classified object where unauthorized users could read it."}, {"id": 47, "module": "Module 9: Database Security", "type": "mcq", "text": "In a multilevel relational database, storing two or more tuples with the same apparent key at different security classification levels with different attribute values is called:", "options": ["Filtering", "Horizontal propagation", "Polyinstantiation", "Inference control"], "correctIndex": 2, "explanation": "Polyinstantiation allows multiple tuples with the same apparent key to coexist at different security levels so users at lower clearances see different values without detecting higher-classified tuples."}, {"id": 48, "module": "Module 9: Database Security", "type": "mcq", "text": "What is the main purpose of Flow Control in database security?", "options": ["To speed up network query execution across distributed nodes", "To encrypt primary keys before indexing", "To assign users to enterprise role hierarchies", "To ensure information in protected objects does not flow explicitly or implicitly into less protected objects"], "correctIndex": 3, "explanation": "Flow control regulates the distribution of information among accessible objects, ensuring confidential data does not flow into nonconfidential or less protected objects."}, {"id": 49, "module": "Module 9: Database Security", "type": "mcq", "text": "Which type of covert channel transfers sensitive information across security levels via the timing of system events or processes?", "options": ["Timing channel", "Storage channel", "Audit channel", "Discretionary channel"], "correctIndex": 0, "explanation": "Timing channels convey unauthorized information through the timing of events/processes, whereas storage channels convey information by accessing shared system state without temporal synchronization."}, {"id": 50, "module": "Module 9: Database Security", "type": "mcq", "text": "In an encryption system, what is the original readable message fed into the encryption algorithm as input called?", "options": ["Ciphertext", "Plaintext", "Public key", "Digital signature"], "correctIndex": 1, "explanation": "Plaintext is the readable input message fed into the encryption algorithm, which transforms it into scrambled Ciphertext using a key."}, {"id": 51, "module": "Module 9: Database Security", "type": "mcq", "text": "In public-key encryption, when Sender A wants to send a confidential message that only Receiver B can read, how are the keys used?", "options": ["Encrypted with A's private key; decrypted with B's public key", "Encrypted with A's public key; decrypted with A's private key", "Encrypted with B's public key; decrypted with B's private key", "Encrypted and decrypted using a single shared secret key"], "correctIndex": 2, "explanation": "The sender encrypts the message using the receiver's public key, and only the receiver can decrypt it using their matching private key."}, {"id": 52, "module": "Module 9: Database Security", "type": "essay", "text": "Compare Discretionary Access Control (DAC), Mandatory Access Control (MAC), and Role-Based Access Control (RBAC) in terms of mechanism, primary advantage, and main drawback or best use case.", "modelAnswer": "1. Discretionary Access Control (DAC):\n- Mechanism: Object owners grant and revoke privileges (GRANT/REVOKE, views, access matrix).\n- Advantage: High flexibility across diverse application domains.\n- Drawback: Vulnerable to malicious attacks such as Trojan horses embedded in application programs.\n\n2. Mandatory Access Control (MAC):\n- Mechanism: System-enforced security classification levels (TS >= S >= C >= U) for subjects and objects using Bell-LaPadula (Simple Security Property & *-property).\n- Advantage: High protection that prevents illegal information flow.\n- Drawback: Too rigid; practical mainly in strict government/military environments.\n\n3. Role-Based Access Control (RBAC):\n- Mechanism: Permissions are assigned to roles (CREATE ROLE / DESTROY ROLE), users are assigned to roles, supporting role hierarchies and temporal constraints.\n- Advantage / Use Case: Ideal for managing security in large-scale enterprise and Web-based applications."}, {"id": 53, "module": "Module 9: Database Security", "type": "essay", "text": "Owner A1 wants user A3 to retrieve ONLY the NAME, BDATE, and ADDRESS of employees in department 5 (DNO = 5) from EMPLOYEE, with the ability to pass this privilege on. Write the SQL statements required and explain how views enforce discretionary security.", "modelAnswer": "SQL Statements:\nCREATE VIEW A3EMPLOYEE AS\nSELECT NAME, BDATE, ADDRESS\nFROM EMPLOYEE\nWHERE DNO = 5;\n\nGRANT SELECT ON A3EMPLOYEE TO A3 WITH GRANT OPTION;\n\nExplanation: Views enforce discretionary security by restricting access both vertically (exposing only selected columns: NAME, BDATE, ADDRESS) and horizontally (exposing only rows matching WHERE DNO = 5). Granting SELECT only on the view protects the rest of the base EMPLOYEE table, while WITH GRANT OPTION lets A3 propagate that view privilege."}, {"id": 54, "module": "Module 9: Database Security", "type": "essay", "text": "Explain how the RSA Public-Key Encryption algorithm works (including the roles of prime numbers a and b, n, encryption key e, and decryption key d) and explain how Digital Signatures use public-key cryptography.", "modelAnswer": "RSA Algorithm:\n- Choose two large distinct prime numbers a and b, and compute n = a × b.\n- Choose encryption key e randomly between 1 and n such that e is relatively prime to (a - 1)(b - 1).\n- Compute decryption key d such that (d × e) mod ((a - 1)(b - 1)) = 1.\n- Encryption: Plaintext block P is encrypted as C = P^e mod n.\n- Decryption: Receiver recovers P = C^d mod n = (P^e)^d mod n without needing to factor n.\n\nDigital Signatures:\n- Provide authentication in e-commerce by binding a unique, unforgeable string of symbols to a message and a timestamp (making each signature unique per use), created and verified using public-key cryptographic techniques."}, {"id": 55, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "What does data (distribution) transparency ensure in a distributed database system?", "options": ["Users must specify the exact physical IP address of every table", "All tables are automatically encrypted at every site", "Users can only query data stored on their local machine", "Users access the distributed system as if it were a centralized database without knowing physical data placement"], "correctIndex": 3, "explanation": "Distribution transparency hides the physical placement of files and relations so users interact with the distributed database as if it were centralized."}, {"id": 56, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "Which transparency type refers to the freedom of issuing a command from any site without affecting its working?", "options": ["Location transparency", "Fragmentation transparency", "Replication transparency", "Concurrency transparency"], "correctIndex": 0, "explanation": "Location transparency gives users the freedom to issue commands from any location without affecting execution. Naming transparency lets users access any named object from any location."}, {"id": 57, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "A distributed database system improves reliability and availability primarily through:", "options": ["Role-based access control", "Data replication across multiple sites", "Single-site centralized locking", "Removing all foreign keys"], "correctIndex": 1, "explanation": "Replicating data across multiple nodes ensures that if one site fails, other sites holding copies remain available to process requests, improving reliability and availability."}, {"id": 58, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "What is a complete horizontal fragmentation of a relation R?", "options": ["A set of fragments that share only the primary key of R", "A set of horizontal fragments covering at least 75% of the tuples in R", "A set of horizontal fragments whose selection conditions together include all tuples in R", "A projection of R onto a subset of its columns"], "correctIndex": 2, "explanation": "In complete horizontal fragmentation, every tuple in R satisfies (C1 OR C2 OR ... OR Cn). R is reconstructed from horizontal fragments using UNION."}, {"id": 59, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "In complete vertical fragmentation of a relation R, what must all vertical fragments share, and which operation reconstructs R?", "options": ["A selection condition; reconstructed using UNION", "All non-key attributes; reconstructed using INTERSECTION", "No shared attributes; reconstructed using CARTESIAN PRODUCT", "Only the primary key of R; reconstructed using OUTER UNION"], "correctIndex": 3, "explanation": "Complete vertical fragments satisfy L1 U ... U Ln = ATTRS(R) and Li ∩ Lj = PK(R), sharing only the primary key so tuples can be reconnected via OUTER UNION."}, {"id": 60, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "How is a Mixed (Hybrid) fragment represented in relational algebra?", "options": ["π_Li(σ_Ci(R)) — a combination of SELECT and PROJECT operations", "R ∪ S — a union of two horizontal fragments", "R × S — a Cartesian product of two base tables", "σ_Ci(R) — a selection operation only"], "correctIndex": 0, "explanation": "Mixed (hybrid) fragmentation combines horizontal and vertical fragmentation via SELECT-PROJECT operations: π_Li(σ_Ci(R))."}, {"id": 61, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "What characterizes a Homogeneous Distributed Database System?", "options": ["Different sites run different DBMS software under the same OS", "All sites run identical DBMS software, though the underlying operating systems may differ", "No global schema or network transparency is supported", "Data can only be fragmented vertically and never replicated"], "correctIndex": 1, "explanation": "In a homogeneous DDBMS, every site runs the exact same DBMS software (e.g., Oracle), while underlying operating systems may be a mix of Linux, Windows, and Unix."}, {"id": 62, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "Among heterogeneous distributed database systems, how does a Federated DBMS differ from a Multidatabase system?", "options": ["A Federated DBMS uses identical DBMS software at all sites", "A Multidatabase system enforces a single centralized global schema", "A Federated DBMS manages access through a single conceptual schema, whereas a Multidatabase system has no single global schema", "A Federated DBMS does not allow SQL queries"], "correctIndex": 2, "explanation": "Both are heterogeneous, but a Federated DBMS uses a single conceptual/global schema (minimal local autonomy), whereas a Multidatabase constructs schemas dynamically as needed."}, {"id": 63, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "What is the primary objective of the Semijoin operation in distributed query processing?", "options": ["To replicate full tables at every site before running a query", "To eliminate the need for two-phase commit", "To sort tuples locally at the client site", "To reduce the number of tuples in a relation before transferring it over the network"], "correctIndex": 3, "explanation": "A semijoin projects only the join attribute(s) of one relation, sends them to filter the remote relation, and transfers only matching tuples—sharply reducing network transfer cost."}, {"id": 64, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "In voting-based distributed concurrency control, how does a transaction acquire a lock on a replicated data item?", "options": ["A majority of sites holding copies of the data item must grant the lock", "A single designated primary coordinator site grants the lock", "Every single site in the network must be idle simultaneously", "The client software grants the lock locally without messaging servers"], "correctIndex": 0, "explanation": "Voting eliminates a central coordinator: lock requests go to sites holding the item, and the lock is granted if a majority approve (with a timeout to abort stalled requests)."}, {"id": 65, "module": "Module 10: Distributed Databases", "type": "mcq", "text": "In a Client-Server distributed database architecture, which software component parses a user SQL query, decomposes it into sub-queries for appropriate sites, and combines the results?", "options": ["The local storage server", "The client software", "The backup primary site", "The network router"], "correctIndex": 1, "explanation": "In client-server architecture, servers handle local data management at each site while client software handles distribution functions: parsing, decomposing into sub-queries, and combining results."}, {"id": 66, "module": "Module 10: Distributed Databases", "type": "essay", "text": "List and briefly explain the five major concurrency control and recovery problems unique to Distributed Database Systems.", "modelAnswer": "1. Dealing with multiple copies of data items: Concurrency control and recovery must maintain global consistency across all replicated copies.\n2. Failure of individual sites: Availability must continue despite single-site failures, and failed sites must be recovered before rejoining.\n3. Communication link failure: Link failures can cause network partitioning, splitting the network and disrupting availability even while sites remain up.\n4. Distributed commit: Transactions spanning multiple sites require atomic commit protocols (2PC or 3PC) so all sites either commit or abort together.\n5. Distributed deadlock: Transactions waiting across multiple sites can form global cycles that must be detected and resolved across the network."}, {"id": 67, "module": "Module 10: Distributed Databases", "type": "essay", "text": "EMPLOYEE (1,000,000 bytes) is at Site 1 and DEPARTMENT (3,500 bytes) is at Site 2. A user at Site 3 runs a join whose result is 400,000 bytes. Compute total network bytes transferred for all three basic strategies and identify the best one.", "modelAnswer": "Strategy 1 (Transfer both tables to Site 3 and join at Site 3):\n- Total = 1,000,000 + 3,500 = 1,003,500 bytes.\n\nStrategy 2 (Transfer EMPLOYEE to Site 2, join at Site 2, send result to Site 3):\n- Total = 1,000,000 + 400,000 = 1,400,000 bytes.\n\nStrategy 3 (Transfer DEPARTMENT to Site 1, join at Site 1, send result to Site 3):\n- Total = 3,500 + 400,000 = 403,500 bytes.\n\nBest Strategy: Strategy 3 is optimal because it minimizes total network data transfer (403,500 bytes)."}, {"id": 68, "module": "Module 10: Distributed Databases", "type": "essay", "text": "Compare the Primary Site technique and the Primary Copy technique for distributed concurrency control (mechanism, advantage, disadvantage, and how coordinator failure is handled).", "modelAnswer": "1. Primary Site Technique:\n- Mechanism: One single site coordinates all locking and commit management across the network.\n- Advantage: Simple extension of centralized 2PL.\n- Disadvantage: Overloads the primary site; if it fails, the whole system becomes inaccessible unless a backup site is maintained.\n\n2. Primary Copy Technique:\n- Mechanism: Individual data item partitions are designated as primary copies distributed across different sites; locking a data item locks its primary copy.\n- Advantage: Distributes locking load so no single site is overloaded.\n- Disadvantage: Complex to locate primary copies; requires maintaining a distributed directory across sites.\n\nCoordinator Failure Recovery:\n- With backup site: Suspend active transactions, promote backup to primary, pick a new backup, and resume.\n- Without backup site (or if both fail): Abort/restart active transactions and run an election process to select a new coordinator."}, {"id": 69, "module": "Module 11: Enhanced Data Models", "type": "mcq", "text": "Active database triggers are based on which generalized conceptual model?", "options": ["Entity-Relationship-Attribute (ERA) model", "Extract-Transform-Load (ETL) model", "Event-Condition-Action (ECA) model", "Read-Validate-Write (RVW) model"], "correctIndex": 2, "explanation": "Triggers follow the Event-Condition-Action (ECA) model: a modification Event (INSERT, UPDATE, DELETE) triggers evaluation of an optional Condition, which executes an Action if true."}, {"id": 70, "module": "Module 11: Enhanced Data Models", "type": "mcq", "text": "When does a Statement-level trigger execute?", "options": ["Separately for each affected row", "Only when modifying a materialized view", "Before every column is indexed", "Once for the entire SQL statement"], "correctIndex": 3, "explanation": "Statement-level triggers (the default when FOR EACH ROW is omitted) execute once per SQL statement, whereas row-level triggers (FOR EACH ROW) execute separately for each affected row."}, {"id": 71, "module": "Module 11: Enhanced Data Models", "type": "mcq", "text": "Which trigger timing type executes in place of the triggering event (so the original event does not execute) and is commonly used for modifying views?", "options": ["INSTEAD OF", "BEFORE", "AFTER", "DEFERRED"], "correctIndex": 0, "explanation": "An INSTEAD OF trigger executes instead of the triggering SQL event (preventing the original event from running), which is the standard way to handle modifications on views."}, {"id": 72, "module": "Module 11: Enhanced Data Models", "type": "mcq", "text": "In active database design, which mode of event consideration evaluates the trigger's condition in a separate transaction from the triggering event?", "options": ["Immediate consideration", "Detached consideration", "Deferred consideration", "Cascaded consideration"], "correctIndex": 1, "explanation": "Detached consideration evaluates the condition in a separate transaction. Immediate consideration evaluates it at the event within the same transaction, and Deferred evaluates it at the end of the transaction."}, {"id": 73, "module": "Module 11: Enhanced Data Models", "type": "mcq", "text": "In temporal databases, what term describes the minimum granularity (smallest indivisible unit) of time?", "options": ["Valid interval", "Time series", "Chronon", "Calendar epoch"], "correctIndex": 2, "explanation": "Temporal databases treat time as an ordered sequence of points and use the term 'chronon' to describe the minimum granularity of time."}, {"id": 74, "module": "Module 11: Enhanced Data Models", "type": "mcq", "text": "What is a bitemporal database?", "options": ["A database that only stores point events without durations", "A database that supports exactly two calendars (Gregorian and Islamic)", "A database that forbids attribute versioning", "A database dealing with two time dimensions (valid time and transaction time)"], "correctIndex": 3, "explanation": "A bitemporal database tracks two time dimensions simultaneously: valid time (when a fact is true in the real world) and transaction time (when the fact is recorded/valid in the database)."}, {"id": 75, "module": "Module 11: Enhanced Data Models", "type": "mcq", "text": "Which spatial indexing structure groups spatially proximate objects in leaf nodes and uses internal nodes to define bounding rectangles covering their subtrees?", "options": ["R-tree", "Quad tree", "B+-tree", "FP-tree"], "correctIndex": 0, "explanation": "R-trees group spatially close objects in leaf nodes and store enclosing rectangles in internal nodes to support range, nearest-neighbor, and spatial join queries. Quad trees divide space into equally sized areas."}, {"id": 76, "module": "Module 11: Enhanced Data Models", "type": "mcq", "text": "In spatial databases, which query type finds all objects of a particular type within a specified distance from a given location?", "options": ["Nearest Neighbor query", "Range query", "Spatial join", "Overlay query"], "correctIndex": 1, "explanation": "A Range query finds objects within a specified distance from a given location. Nearest Neighbor finds the single closest object, and Spatial Join/Overlay joins two object types based on a spatial condition."}, {"id": 77, "module": "Module 11: Enhanced Data Models", "type": "mcq", "text": "How is the statement 'If tea is hot, everyone likes it' correctly written as a Prolog/Datalog clause?", "options": ["hot(tea), likes(X)", "tea(hot) :- everyone(likes)", "likes(X, tea) :- hot(tea)", "likes(tea, everyone) :- hot(tea)"], "correctIndex": 2, "explanation": "In Prolog/Datalog, variables start with uppercase letters (X), constants are lowercase (tea), and rules follow 'head :- body'. Thus likes(X, tea) :- hot(tea)."}, {"id": 78, "module": "Module 11: Enhanced Data Models", "type": "mcq", "text": "In deductive databases, Datalog programs are built from Horn clauses. What defines a Horn clause?", "options": ["A formula with only existential quantifiers", "A clause where literals are connected exclusively by logical AND", "A rule that always generates an infinite set of facts", "A specialized clausal form containing no more than one positive literal"], "correctIndex": 3, "explanation": "In clausal form, all variables are universally quantified and literals in a clause are ORed; a Horn clause is the special case containing at most one positive literal."}, {"id": 79, "module": "Module 11: Enhanced Data Models", "type": "essay", "text": "Write an SQL trigger named Update_MNo that fires after a new row is inserted into EMPLOYEE. When the inserted employee has Job = 'Manager', increment Manager_Count by 1 in DEPARTMENT for that employee's department (Dnumber = NEW.Dno). Also state the three potential applications of active databases.", "modelAnswer": "SQL Trigger:\nCREATE TRIGGER Update_MNo\nAFTER INSERT ON EMPLOYEE\nFOR EACH ROW\nWHEN (NEW.Job = 'Manager')\nBEGIN\n  UPDATE DEPARTMENT\n  SET Manager_Count = Manager_Count + 1\n  WHERE Dnumber = NEW.Dno;\nEND;\n\nThree Potential Applications of Active Databases:\n1. Notification: Automatically notify users/systems when specific conditions occur.\n2. Enforcing integrity constraints: Enforce complex business rules more powerful than static constraints.\n3. Maintenance of derived data: Automatically keep derived attributes (like Manager_Count or Total_sal) up to date to avoid redundancy anomalies."}, {"id": 80, "module": "Module 11: Enhanced Data Models", "type": "essay", "text": "Compare the two main alternatives for interpreting rules in Deductive Databases (Proof-theoretic vs. Model-theoretic), and explain what makes a Datalog program 'safe'.", "modelAnswer": "1. Proof-Theoretic Interpretation:\n- Treats facts as ground axioms (no variables) and rules as deductive axioms.\n- Uses deductive axioms to derive new facts from existing facts through theorem proving (e.g., backward chaining in Prolog).\n\n2. Model-Theoretic Interpretation:\n- Assigns every combination of constant domain values to predicates (an interpretation).\n- An interpretation is a 'model' if whenever all body predicates are true under a variable substitution, the head predicate is also true.\n- A 'minimal model' is one where changing any true fact to false breaks the model.\n\nProgram Safety: A Datalog program is safe if it is guaranteed to generate a finite set of facts."}, {"id": 81, "module": "Module 12: Data Mining", "type": "mcq", "text": "Which of the following best defines Data Mining?", "options": ["The discovery of new information in terms of patterns or rules from vast amounts of data", "The process of compressing relational tables into binary blocks", "The manual auditing of user login sessions", "The automatic backup of transactional logs to tape"], "correctIndex": 0, "explanation": "Data mining is the discovery of new information in terms of patterns, rules, or interesting structure from vast amounts of data using computer learning techniques."}, {"id": 82, "module": "Module 12: Data Mining", "type": "mcq", "text": "Which of the following is NOT one of the six phases in the Knowledge Discovery in Databases (KDD) process model?", "options": ["Data selection", "Data decryption", "Data cleansing", "Enrichment"], "correctIndex": 1, "explanation": "The six KDD phases are: Data selection, Data cleansing, Enrichment, Data transformation/encoding, Data mining, and Reporting/displaying discovered knowledge."}, {"id": 83, "module": "Module 12: Data Mining", "type": "mcq", "text": "In association rule mining, what does 'Support' measure?", "options": ["The technical helpdesk rating of a DBMS vendor", "The conditional probability of RHS given LHS", "The percentage of transactions in the database containing all items in the rule (LHS U RHS)", "The number of partitions needed to fit data into RAM"], "correctIndex": 2, "explanation": "Support is the percentage of transactions in the database that contain all items listed in the association rule (LHS U RHS)."}, {"id": 84, "module": "Module 12: Data Mining", "type": "mcq", "text": "In association rule mining, how is the Confidence of a rule A => B calculated?", "options": ["support(A) / support(A U B)", "support(A) * support(B)", "support(A U B) / support(B)", "support(A U B) / support(A)"], "correctIndex": 3, "explanation": "Confidence is the conditional probability that B is true given A is true, computed as support(LHS U RHS) / support(LHS) = support(A U B) / support(A)."}, {"id": 85, "module": "Module 12: Data Mining", "type": "mcq", "text": "Which two properties does the Apriori algorithm use to prune the search space when generating association rules?", "options": ["Downward Closure and Anti-monotonicity", "Normalization and Denormalization", "Substitution and Permutation", "Roll-up and Drill-down"], "correctIndex": 0, "explanation": "Apriori leverages Downward Closure (every subset of a large itemset is large) and Anti-monotonicity (every superset of a small itemset is small) to prune candidate itemsets."}, {"id": 86, "module": "Module 12: Data Mining", "type": "mcq", "text": "Which association rule algorithm compresses the database into a tree structure in Step 1 and discovers frequent itemsets via FP-growth in Step 2?", "options": ["Sampling Algorithm", "Frequent-Pattern (FP) Tree Algorithm", "Partition Algorithm", "k-Means Algorithm"], "correctIndex": 1, "explanation": "The FP-Tree algorithm reduces candidate itemsets by building a compressed FP-tree representation of the database and running FP-growth to mine frequent patterns."}, {"id": 87, "module": "Module 12: Data Mining", "type": "mcq", "text": "How are Classification and Clustering categorized in terms of machine learning supervision?", "options": ["Both Classification and Clustering are unsupervised learning", "Classification is unsupervised; Clustering is supervised", "Classification is supervised (predefined classes); Clustering is unsupervised (no predefined classes)", "Both Classification and Clustering are reinforcement learning"], "correctIndex": 2, "explanation": "Classification is supervised learning using pre-classified training data (e.g., decision trees), whereas Clustering is unsupervised learning without predefined classes (e.g., k-Means)."}, {"id": 88, "module": "Module 12: Data Mining", "type": "mcq", "text": "What type of variables are used in Regression Analysis, and what biological theory is Genetic Learning based on?", "options": ["Boolean variables; Information theory", "Categorical variables; Game theory", "Text variables; Graph theory", "Numeric variables; Theory of evolution"], "correctIndex": 3, "explanation": "Regression analysis uses numeric independent and dependent variables (Y = f(x1, ..., xn)), while Genetic Learning is based on the theory of evolution (fitness function, crossover, mutation, selection)."}, {"id": 89, "module": "Module 12: Data Mining", "type": "essay", "text": "List and briefly explain the four goals of Data Mining and Knowledge Discovery (PICO) and the six phases of the KDD process model.", "modelAnswer": "Four Goals of Data Mining (PICO):\n1. Prediction: Determine how certain attributes will behave in the future.\n2. Identification: Identify the existence of a specific item, event, or activity.\n3. Classification: Partition data into predefined classes or categories.\n4. Optimization: Optimize the use of limited resources.\n\nSix Phases of the KDD Process:\n1. Data selection\n2. Data cleansing\n3. Enrichment\n4. Data transformation or encoding\n5. Data mining\n6. Reporting and displaying discovered knowledge"}, {"id": 90, "module": "Module 12: Data Mining", "type": "essay", "text": "Compare the Sampling Algorithm and the Partition Algorithm for generating association rules, and list three real-world complications encountered in association rule mining.", "modelAnswer": "1. Sampling Algorithm:\n- Selects samples of transactions that fit into memory and computes frequent itemsets per sample.\n- Scans the rest of the database to verify actual frequent itemsets (occasionally needing a second scan).\n\n2. Partition Algorithm:\n- Divides the database into non-overlapping partitions that each fit into main memory.\n- Applies Apriori to each partition, takes the union of all local frequent itemsets as global candidates, and scans the full database to verify true global support.\n\nThree Complications in Association Rules:\n- Extremely large itemset cardinality.\n- Variability across geographic locations and seasons.\n- Multi-dimensional item classifications and variable data quality (missing, erroneous, conflicting, or redundant data)."}, {"id": 91, "module": "Module 13: Data Warehousing", "type": "mcq", "text": "According to W. H. Inmon's definition, which of the following is NOT a characteristic of a data warehouse?", "options": ["Volatile", "Subject-oriented", "Integrated", "Time-variant"], "correctIndex": 0, "explanation": "Inmon defines a data warehouse as a subject-oriented, integrated, nonvolatile, time-variant collection of data supporting management decisions. It is nonvolatile, not volatile."}, {"id": 92, "module": "Module 13: Data Warehousing", "type": "mcq", "text": "What does OLAP stand for in the context of data warehousing?", "options": ["Offline Analytical Processing", "Online Analytical Processing", "Operational Linear Analysis Processing", "Online Application Processing"], "correctIndex": 1, "explanation": "OLAP stands for Online Analytical Processing, describing complex analytical querying over historical data stored in a data warehouse."}, {"id": 93, "module": "Module 13: Data Warehousing", "type": "mcq", "text": "Which type of data warehouse is targeted specifically to a subset of an organization, such as a single department?", "options": ["Enterprise-wide data warehouse", "Virtual data warehouse", "Data mart", "Operational transactional database"], "correctIndex": 2, "explanation": "A data mart is tightly focused on a subset of an organization (like a department). Enterprise-wide warehouses span the whole organization, and virtual warehouses materialize views of operational databases."}, {"id": 94, "module": "Module 13: Data Warehousing", "type": "mcq", "text": "Which multidimensional schema consists of a central fact table connected to a single unnormalized table for each dimension?", "options": ["Snowflake schema", "Fact constellation schema", "Relational view schema", "Star schema"], "correctIndex": 3, "explanation": "A star schema has one fact table with a single table per dimension. Normalizing dimension tables into hierarchies creates a snowflake schema; sharing dimension tables across multiple fact tables creates a fact constellation."}, {"id": 95, "module": "Module 13: Data Warehousing", "type": "mcq", "text": "In a multidimensional data warehouse schema, what does a Fact table contain?", "options": ["Measured or observed variables along with pointers (keys) to dimension tables", "Descriptive metadata about database users only", "Temporary staging rows before data cleaning", "SQL trigger definitions for operational tables"], "correctIndex": 0, "explanation": "A fact table stores recorded quantitative facts (measured/observed variables) and references to dimension tables, while dimension tables store tuples of descriptive dimension attributes."}, {"id": 96, "module": "Module 13: Data Warehousing", "type": "mcq", "text": "Which data warehouse OLAP operation summarizes data with increasing generalization, and which reveals increasing levels of detail?", "options": ["Drill-down generalizes; Roll-up reveals detail", "Roll-up generalizes; Drill-down reveals detail", "Pivot generalizes; Slice and dice reveals detail", "Selection generalizes; Sorting reveals detail"], "correctIndex": 1, "explanation": "Roll-up aggregates/summarizes data with increasing generalization, whereas Drill-down moves down a hierarchy to reveal finer levels of detail."}, {"id": 97, "module": "Module 13: Data Warehousing", "type": "mcq", "text": "What does 'Slice and dice' functionality perform in a data warehouse?", "options": ["Merging multiple operational tables into one flat file", "Deleting outdated historical facts", "Performing projection operations on the dimensions", "Creating backup copies of the warehouse"], "correctIndex": 2, "explanation": "Slice and dice performs projection operations on the dimensions of a data cube. Pivot performs cross-tabulation."}, {"id": 98, "module": "Module 13: Data Warehousing", "type": "mcq", "text": "Which indexing technique constructs a bit vector for each distinct value in an indexed domain and works especially well for low-cardinality attributes in data warehouses?", "options": ["Primary B-tree indexing", "Extendible hash indexing", "R-tree spatial indexing", "Bitmap indexing"], "correctIndex": 3, "explanation": "Bitmap indexing creates one bit vector per distinct domain value and enables fast bitwise query evaluation, making it ideal for low-cardinality warehouse attributes."}, {"id": 99, "module": "Module 13: Data Warehousing", "type": "essay", "text": "List the five key differences between a Data Warehouse and traditional Database Views, and explain why traditional transactional databases are poorly suited for OLAP workloads.", "modelAnswer": "Five Differences (Data Warehouse vs. Views):\n1. Persistent Storage: Data warehouses exist as persistent storage instead of being materialized on demand.\n2. Data Model: Data warehouses are usually multidimensional rather than relational.\n3. Indexing: Data warehouses can be indexed specifically for analytical optimization (e.g., bitmap indexes).\n4. Specialized Functionality: Data warehouses support OLAP operations (roll-up, drill-down, pivot, slice and dice).\n5. Data Volume & Scope: Data warehouses integrate huge volumes of historical data from multiple databases.\n\nWhy Transactional DBs Are Poorly Suited for OLAP:\nTransactional databases must balance access with strict integrity enforcement and frequent updates (volatile), whereas OLAP decision-support users need fast, read-only analytical access over massive historical, nonvolatile datasets."}, {"id": 100, "module": "Module 13: Data Warehousing", "type": "essay", "text": "Describe the three main steps in building a Data Warehouse (including the sub-steps of data acquisition and what 'back flushing' means), and list three difficulties in implementing a Data Warehouse.", "modelAnswer": "Three Main Building Steps:\n1. Acquisition of data: Extract from multiple heterogeneous sources, format for consistency, clean to ensure validity (back flushing = upgrading data with cleaned data), fit into the warehouse model, load, and design a refresh policy.\n2. Data storage: Maintain data structures and access paths, support time-variant data, and handle refreshing/purging.\n3. Environment considerations: Usage projections, metadata design, modular components, manageability, and distributed/parallel architecture.\n\nThree Implementation Difficulties:\n- Huge lead time (can take years to build and maintain).\n- Ensuring data quality and consistency across heterogeneous sources.\n- Adapting to addition/attrition of data sources without major redesign, and requiring broader DBA skills than traditional databases."}];
+    const STORAGE_KEY = "it354_mod6_13_single_v2";
+
+    const SUN_SVG = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>`;
+    const MOON_SVG = `<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+    let state = {
+      mode: "study",        // "study" | "exam"
+      autoNext: true,
+      examSubmitted: false,
+      showSummary: false,
+      currentIndex: 0,
+      moduleFilter: "ALL",
+      typeFilter: "ALL",
+      answers: {},          // { [id]: optIdx }
+      essayText: {},        // { [id]: string }
+      essayChecked: {},     // { [id]: boolean }
+      essayRevealed: {},    // { [id]: boolean }
+      order: QUESTIONS.map(q => q.id),
+      theme: "dark"
+    };
+
+    let autoNextTimer = null;
+    const qById = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+    const letters = ["A", "B", "C", "D"];
+
+    function clearAutoNext() {
+      if (autoNextTimer) {
+        clearTimeout(autoNextTimer);
+        autoNextTimer = null;
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.order) && saved.order.length === QUESTIONS.length) {
+          state = { ...state, ...saved };
+        }
+      } catch (e) {}
+      applyTheme();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      const isLight = state.theme === "light";
+      document.body.classList.toggle("light", isLight);
+      const btn = document.getElementById("themeToggle");
+      btn.innerHTML = isLight ? MOON_SVG : SUN_SVG;
+      btn.title = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
+    }
+
+    function populateModules() {
+      const sel = document.getElementById("moduleFilter");
+      const mods = [...new Set(QUESTIONS.map(q => q.module))];
+      mods.forEach(m => {
+        const count = QUESTIONS.filter(q => q.module === m).length;
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = `${m} (${count})`;
+        sel.appendChild(opt);
+      });
+      sel.value = state.moduleFilter;
+      document.getElementById("typeFilter").value = state.typeFilter;
+    }
+
+    function getFilteredList() {
+      return state.order
+        .map(id => qById[id])
+        .filter(q => {
+          if (state.moduleFilter !== "ALL" && q.module !== state.moduleFilter) return false;
+          if (state.typeFilter !== "ALL" && q.type !== state.typeFilter) return false;
+          return true;
+        });
+    }
+
+    function updateHeaderAndNav(list) {
+      const totalMcq = QUESTIONS.filter(q => q.type === "mcq").length;
+      let correctMcq = 0;
+      let answeredTotal = 0;
+
+      QUESTIONS.forEach(q => {
+        if (q.type === "mcq") {
+          if (state.answers[q.id] !== undefined) {
+            answeredTotal++;
+            if (state.answers[q.id] === q.correctIndex) correctMcq++;
+          }
+        } else {
+          if (state.essayChecked[q.id] || (state.essayText[q.id] && state.essayText[q.id].trim())) {
+            answeredTotal++;
+          }
+        }
+      });
+
+      const idxDisplay = list.length ? Math.min(state.currentIndex + 1, list.length) : 0;
+      document.getElementById("counterStat").textContent = `Q ${idxDisplay} / ${list.length}`;
+      const showScore = state.mode === "study" || state.examSubmitted;
+      document.getElementById("scoreStat").textContent = showScore
+        ? `MCQ Score: ${correctMcq} / ${totalMcq} (${Math.round((correctMcq / totalMcq) * 100)}%)`
+        : `Exam Mode (${answeredTotal}/100 done)`;
+
+      document.getElementById("progressFill").style.width = `${(answeredTotal / QUESTIONS.length) * 100}%`;
+
+      // Sync buttons
+      const modeBtn = document.getElementById("modeBtn");
+      modeBtn.textContent = state.mode === "study" ? "Study Mode" : "Exam Mode";
+      modeBtn.classList.toggle("active", state.mode === "study");
+
+      const autoBtn = document.getElementById("autoNextBtn");
+      autoBtn.textContent = state.autoNext ? "Auto-Next: ON" : "Auto-Next: OFF";
+      autoBtn.classList.toggle("active", state.autoNext);
+
+      const gradeBtn = document.getElementById("gradeBtn");
+      gradeBtn.style.display = state.mode === "exam" && !state.examSubmitted ? "inline-block" : "none";
+
+      // Jump select
+      const jump = document.getElementById("jumpSelect");
+      jump.innerHTML = "";
+      list.forEach((q, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        let mark = "";
+        if (q.type === "mcq" && state.answers[q.id] !== undefined) {
+          if (showScore) mark = state.answers[q.id] === q.correctIndex ? " ✓" : " ✗";
+          else mark = " •";
+        } else if (q.type === "essay" && state.essayChecked[q.id]) {
+          mark = " ✓";
+        }
+        opt.textContent = `Q${i + 1} (${q.type.toUpperCase()})${mark}`;
+        if (i === state.currentIndex) opt.selected = true;
+        jump.appendChild(opt);
+      });
+
+      document.getElementById("prevBtn").disabled = state.showSummary || state.currentIndex <= 0;
+      document.getElementById("nextBtn").disabled = state.showSummary || state.currentIndex >= list.length - 1;
+    }
+
+    function goNext(list) {
+      clearAutoNext();
+      if (state.currentIndex < list.length - 1) {
+        state.currentIndex++;
+        saveState();
+        render();
+      }
+    }
+
+    function goPrev() {
+      clearAutoNext();
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveState();
+        render();
+      }
+    }
+
+    function renderSummary(card, list) {
+      card.className = "card";
+      const mcqs = QUESTIONS.filter(q => q.type === "mcq");
+      let totalCorrect = 0;
+      const byMod = {};
+
+      mcqs.forEach(q => {
+        if (!byMod[q.module]) byMod[q.module] = { correct: 0, total: 0 };
+        byMod[q.module].total++;
+        if (state.answers[q.id] === q.correctIndex) {
+          totalCorrect++;
+          byMod[q.module].correct++;
+        }
+      });
+
+      const essaysDone = QUESTIONS.filter(q => q.type === "essay" && state.essayChecked[q.id]).length;
+      const pct = Math.round((totalCorrect / mcqs.length) * 100);
+
+      card.innerHTML = `
+        <div class="summary-view">
+          <div class="summary-title">Exam Results — ${totalCorrect} / ${mcqs.length} MCQs (${pct}%)</div>
+          <p style="font-size:1.05rem; color:var(--muted);">Essays marked reviewed: <strong>${essaysDone} / 20</strong></p>
+          <div class="summary-grid" id="sumGrid"></div>
+          <div style="display:flex; gap:0.7rem; margin-top:0.5rem;">
+            <button id="reviewQuestionsBtn" class="active nav-btn">Review Questions &amp; Explanations</button>
+          </div>
+        </div>
+      `;
+
+      const grid = card.querySelector("#sumGrid");
+      Object.entries(byMod).forEach(([mod, s]) => {
+        const div = document.createElement("div");
+        div.className = "summary-item";
+        div.innerHTML = `<span>${mod}</span><strong>${s.correct} / ${s.total}</strong>`;
+        grid.appendChild(div);
+      });
+
+      card.querySelector("#reviewQuestionsBtn").addEventListener("click", () => {
+        state.showSummary = false;
+        state.currentIndex = 0;
+        saveState();
+        render();
+      });
+
+      updateHeaderAndNav(list);
+    }
+
+    function render() {
+      clearAutoNext();
+      const list = getFilteredList();
+      if (state.currentIndex >= list.length) state.currentIndex = Math.max(0, list.length - 1);
+
+      const card = document.getElementById("questionCard");
+
+      if (state.showSummary) {
+        renderSummary(card, list);
+        return;
+      }
+
+      if (list.length === 0) {
+        card.className = "card";
+        card.innerHTML = `<div style="margin:auto; font-size:1.2rem; color:var(--muted);">No questions match the selected filters.</div>`;
+        updateHeaderAndNav(list);
+        return;
+      }
+
+      const q = list[state.currentIndex];
+      const userAns = state.answers[q.id];
+      const showFb = (state.mode === "study" && userAns !== undefined) || state.examSubmitted;
+
+      card.className = "card";
+      if (q.type === "mcq" && showFb && userAns !== undefined) {
+        card.classList.add(userAns === q.correctIndex ? "border-correct" : "border-wrong");
+      } else if (q.type === "essay") {
+        card.classList.add("border-essay");
+      }
+
+      card.innerHTML = "";
+
+      // TOP META + QUESTION TEXT
+      const topDiv = document.createElement("div");
+      topDiv.className = "card-top";
+
+      const metaRow = document.createElement("div");
+      metaRow.className = "meta-row";
+      metaRow.innerHTML = `
+        <div class="meta-left">
+          <span class="q-num">Question ${state.currentIndex + 1} of ${list.length}</span>
+          <span class="badge ${q.type === "mcq" ? "badge-mcq" : "badge-essay"}">${q.type === "mcq" ? "MCQ" : "ESSAY"}</span>
+          <span class="badge badge-mod">${q.module}</span>
+        </div>
+        <span class="auto-hint" id="autoHint">Advancing to next...</span>
+      `;
+      topDiv.appendChild(metaRow);
+
+      const qText = document.createElement("div");
+      qText.className = "q-text";
+      qText.textContent = q.text;
+      topDiv.appendChild(qText);
+      card.appendChild(topDiv);
+
+      if (q.type === "mcq") {
+        const grid = document.createElement("div");
+        grid.className = "options-grid";
+
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn";
+
+          const isSelected = userAns === idx;
+          if (showFb) {
+            if (idx === q.correctIndex) btn.classList.add("correct");
+            else if (isSelected && idx !== q.correctIndex) btn.classList.add("wrong");
+          } else if (isSelected) {
+            btn.classList.add("selected");
+          }
+
+          btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span></span>`;
+          btn.querySelector("span:last-child").textContent = optText;
+
+          btn.addEventListener("click", () => {
+            if (state.mode === "exam" && state.examSubmitted) return;
+            state.answers[q.id] = idx;
+            saveState();
+            render();
+
+            if (state.autoNext && state.currentIndex < list.length - 1) {
+              const delay = state.mode === "exam" ? 380 : (idx === q.correctIndex ? 1100 : 2200);
+              const hint = document.getElementById("autoHint");
+              if (hint) hint.classList.add("visible");
+              autoNextTimer = setTimeout(() => {
+                goNext(getFilteredList());
+              }, delay);
+            }
+          });
+
+          grid.appendChild(btn);
+        });
+
+        card.appendChild(grid);
+
+        const fb = document.createElement("div");
+        fb.className = "feedback-bar" + (showFb ? " visible" : "");
+        if (showFb) {
+          const isRight = userAns === q.correctIndex;
+          fb.classList.add(isRight ? "is-correct" : "is-wrong");
+          const statusWord = userAns === undefined ? "Answer:" : (isRight ? "Correct!" : "Incorrect.");
+          fb.innerHTML = `<strong>${statusWord} (${letters[q.correctIndex]})</strong> <span></span>`;
+          fb.querySelector("span").textContent = q.explanation;
+        }
+        card.appendChild(fb);
+      } else {
+        // ESSAY LAYOUT (Fits screen without page scroll)
+        const isRevealed = Boolean(state.essayRevealed[q.id] || state.examSubmitted);
+
+        const ws = document.createElement("div");
+        ws.className = "essay-workspace" + (isRevealed ? "" : " single-col");
+
+        const leftPane = document.createElement("div");
+        leftPane.className = "essay-pane";
+        leftPane.innerHTML = `<div class="pane-label">Your Answer</div>`;
+        const ta = document.createElement("textarea");
+        ta.className = "essay-input";
+        ta.placeholder = "Write your key points here...";
+        ta.value = state.essayText[q.id] || "";
+        ta.addEventListener("input", e => {
+          state.essayText[q.id] = e.target.value;
+          saveState();
+          updateHeaderAndNav(list);
+        });
+        leftPane.appendChild(ta);
+        ws.appendChild(leftPane);
+
+        if (isRevealed) {
+          const rightPane = document.createElement("div");
+          rightPane.className = "essay-pane";
+          rightPane.innerHTML = `<div class="pane-label" style="color:var(--essay);">Model Answer</div>`;
+          const mb = document.createElement("div");
+          mb.className = "model-box";
+          mb.textContent = q.modelAnswer;
+          rightPane.appendChild(mb);
+          ws.appendChild(rightPane);
+        }
+
+        card.appendChild(ws);
+
+        const ctrl = document.createElement("div");
+        ctrl.className = "essay-controls";
+
+        const revBtn = document.createElement("button");
+        revBtn.textContent = isRevealed ? "Hide Model Answer" : "Show Model Answer";
+        revBtn.addEventListener("click", () => {
+          state.essayRevealed[q.id] = !state.essayRevealed[q.id];
+          saveState();
+          render();
+        });
+
+        const chkBtn = document.createElement("button");
+        chkBtn.textContent = state.essayChecked[q.id] ? "Reviewed ✓" : "Mark Reviewed & Next";
+        if (state.essayChecked[q.id]) chkBtn.classList.add("active");
+        chkBtn.addEventListener("click", () => {
+          const wasChecked = Boolean(state.essayChecked[q.id]);
+          state.essayChecked[q.id] = !wasChecked;
+          saveState();
+          if (!wasChecked && state.autoNext && state.currentIndex < list.length - 1) {
+            goNext(list);
+          } else {
+            render();
+          }
+        });
+
+        ctrl.appendChild(revBtn);
+        ctrl.appendChild(chkBtn);
+        card.appendChild(ctrl);
+      }
+
+      updateHeaderAndNav(list);
+    }
+
+    // EVENT LISTENERS
+    document.getElementById("moduleFilter").addEventListener("change", e => {
+      state.moduleFilter = e.target.value;
+      state.currentIndex = 0;
+      state.showSummary = false;
+      saveState();
+      render();
+    });
+
+    document.getElementById("typeFilter").addEventListener("change", e => {
+      state.typeFilter = e.target.value;
+      state.currentIndex = 0;
+      state.showSummary = false;
+      saveState();
+      render();
+    });
+
+    document.getElementById("jumpSelect").addEventListener("change", e => {
+      state.currentIndex = Number(e.target.value);
+      state.showSummary = false;
+      saveState();
+      render();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", goPrev);
+    document.getElementById("nextBtn").addEventListener("click", () => goNext(getFilteredList()));
+
+    document.getElementById("modeBtn").addEventListener("click", () => {
+      state.mode = state.mode === "study" ? "exam" : "study";
+      state.examSubmitted = false;
+      state.showSummary = false;
+      saveState();
+      render();
+    });
+
+    document.getElementById("autoNextBtn").addEventListener("click", () => {
+      state.autoNext = !state.autoNext;
+      saveState();
+      render();
+    });
+
+    document.getElementById("gradeBtn").addEventListener("click", () => {
+      state.examSubmitted = true;
+      state.showSummary = true;
+      saveState();
+      render();
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      for (let i = state.order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.order[i], state.order[j]] = [state.order[j], state.order[i]];
+      }
+      state.currentIndex = 0;
+      state.showSummary = false;
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Reset all answers and progress?")) return;
+      state.answers = {};
+      state.essayText = {};
+      state.essayChecked = {};
+      state.essayRevealed = {};
+      state.examSubmitted = false;
+      state.showSummary = false;
+      state.currentIndex = 0;
+      state.order = QUESTIONS.map(q => q.id);
+      saveState();
+      render();
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveState();
+    });
+
+    // Keyboard navigation (Left / Right arrows when not typing in essay)
+    document.addEventListener("keydown", e => {
+      if (document.activeElement && document.activeElement.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight") goNext(getFilteredList());
+      else if (e.key === "ArrowLeft") goPrev();
+    });
+
+    loadState();
+    populateModules();
+    render();
+  </script>
+</body>
+</html>
